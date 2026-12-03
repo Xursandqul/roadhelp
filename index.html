@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadHelp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a2b;color:white;font-family:Arial}
+header{padding:20px;background:#172943;font-size:24px;font-weight:bold}
+main{padding:16px;max-width:600px;margin:auto}
+.speed{background:#1d3452;border-radius:20px;padding:25px;text-align:center;margin:15px 0}
+.speed strong{font-size:65px;display:block}
+.speed small{color:#a9c5e8}
+.alert{background:#263d5d;padding:17px;border-radius:14px;margin:12px 0}
+button{width:100%;padding:16px;border:0;border-radius:12px;background:#1688ed;color:white;font-size:17px;margin-top:12px}
+.secondary{background:#30445f}
+.status{color:#9cc7f5;margin-top:12px}
+</style>
+</head>
+<body>
+<header>🚘 RoadHelp</header>
+<main>
+<h2>Haydovchi yordamchisi</h2>
+<div class="speed">
+<small>Joriy tezlik</small>
+<strong id="speed">0</strong>
+<small>km/soat</small>
+</div>
+<div class="alert">
+<h3>📡 Antiradar</h3>
+<p id="radar">Radar ogohlantirishi o‘chirilgan</p>
+<button onclick="startRadar()">Antiradarni yoqish</button>
+</div>
+<div class="alert">
+<h3>📍 GPS joylashuv</h3>
+<p id="location">Joylashuv aniqlanmagan</p>
+<button class="secondary" onclick="getLocation()">Joylashuvni aniqlash</button>
+</div>
+<div class="alert">
+<h3>⚠️ Yo‘l xavflari</h3>
+<p>Tez orada qo‘shiladi</p>
+</div>
+<div class="alert">
+<h3>🗺️ Xarita</h3>
+<p>Tez orada qo‘shiladi</p>
+</div>
+<p class="status" id="status">RoadHelp tayyor</p>
+</main>
+<script>
+let watchId=null;
+function startRadar(){
+if(!navigator.geolocation){
+document.getElementById('radar').textContent='GPS qo‘llab-quvvatlanmaydi';
+return;
+}
+document.getElementById('radar').textContent='GPS ishga tushmoqda...';
+watchId=navigator.geolocation.watchPosition(pos=>{
+let speed=pos.coords.speed||0;
+document.getElementById('speed').textContent=Math.round(speed*3.6);
+document.getElementById('radar').textContent='GPS faol. Radar bazasi hali ulanmagan.';
+},err=>{
+document.getElementById('radar').textContent='GPS xatosi: '+err.message;
+},{enableHighAccuracy:true,maximumAge:1000});
+}
+function getLocation(){
+navigator.geolocation.getCurrentPosition(pos=>{
+document.getElementById('location').textContent=
+pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
+},err=>{
+document.getElementById('location').textContent='Joylashuvga ruxsat bering';
+},{enableHighAccuracy:true});
+}
+</script>
+</body>
+</html>
