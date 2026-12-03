@@ -84,6 +84,8 @@ function addRadar() {
     };
 
     radarPoints.push(radar);
+    warnedRadar = null;
+checkRadars(pos);
     document.getElementById('radar').textContent =
       'Radar joylashuvi saqlandi!';
     alert('Radar joylashuvi qo‘shildi');
@@ -110,6 +112,8 @@ function checkRadars(pos) {
 
     if (d <= 500 && warnedRadar !== i) {
       warnedRadar = i;
+      document.getElementById('radar').textContent =
+  '⚠️ Radar 500 metr ichida!';
       document.getElementById('radar').textContent =
         '⚠️ Radar 500 metr ichida!';
       const speech = new SpeechSynthesisUtterance(
