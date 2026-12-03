@@ -32,6 +32,7 @@ button{width:100%;padding:16px;border:0;border-radius:12px;background:#1688ed;co
 <h3>📡 Antiradar</h3>
 <p id="radar">Radar ogohlantirishi o‘chirilgan</p>
 <button onclick="startRadar()">Antiradarni yoqish</button>
+  <button class="secondary" onclick="addRadar()">Radar joylashuvini saqlash</button>
 </div>
 <div class="alert">
 <h3>📍 GPS joylashuv</h3>
@@ -57,6 +58,7 @@ return;
 }
 document.getElementById('radar').textContent='GPS ishga tushmoqda...';
 watchId=navigator.geolocation.watchPosition(pos=>{
+  checkRadars(pos);
 let speed=pos.coords.speed||0;
 document.getElementById('speed').textContent=Math.round(speed*3.6);
 document.getElementById('radar').textContent='GPS faol. Radar bazasi hali ulanmagan.';
@@ -71,6 +73,54 @@ pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
 },err=>{
 document.getElementById('location').textContent='Joylashuvga ruxsat bering';
 },{enableHighAccuracy:true});
+} const radarPoints = [];
+let warnedRadar = null;
+
+function addRadar() {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const radar = {
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude
+    };
+
+    radarPoints.push(radar);
+    document.getElementById('radar').textContent =
+      'Radar joylashuvi saqlandi!';
+    alert('Radar joylashuvi qo‘shildi');
+  }, err => {
+    alert('GPS xatosi: ' + err.message);
+  }, {enableHighAccuracy:true});
+}
+
+function distanceMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const rad = x => x * Math.PI / 180;
+  const a = Math.sin(rad(lat2-lat1)/2)**2 +
+    Math.cos(rad(lat1))*Math.cos(rad(lat2))*
+    Math.sin(rad(lon2-lon1)/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function checkRadars(pos) {
+  const lat = pos.coords.latitude;
+  const lon = pos.coords.longitude;
+
+  radarPoints.forEach((radar, i) => {
+    const d = distanceMeters(lat,lon,radar.lat,radar.lon);
+
+    if (d <= 500 && warnedRadar !== i) {
+      warnedRadar = i;
+      document.getElementById('radar').textContent =
+        '⚠️ Radar 500 metr ichida!';
+      const speech = new SpeechSynthesisUtterance(
+        'Diqqat! Oldinda tezlik kamerasi'
+      );
+      speech.lang = 'uz-UZ';
+      speechSynthesis.speak(speech);
+    }
+
+    if (d > 600 && warnedRadar === i) warnedRadar = null;
+  });
 }
 </script>
 </body>
