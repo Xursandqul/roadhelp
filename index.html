@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RoadHelp</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101a2b;color:white;font-family:Arial}
@@ -50,6 +51,9 @@ button{width:100%;padding:16px;border:0;border-radius:12px;background:#1688ed;co
 <p class="status" id="status">RoadHelp tayyor</p>
 </main>
 <script>
+  const SUPABASE_URL = "pcdmdvqiajhhxagwscya";
+const SUPABASE_KEY = "sb_publishable_Y7XuQMqHRZfSL0pCsTXWLA_CRFKzgjI";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let watchId=null;
 function startRadar(){
 if(!navigator.geolocation){
@@ -76,7 +80,33 @@ document.getElementById('location').textContent='Joylashuvga ruxsat bering';
 } const radarPoints = [];
 let warnedRadar = null;
 
-function addRadar() {
+async function addRadar() {
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const radar = {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+      description: 'Tezlik kamerasi'
+    };
+
+    const { error } = await sb.from('radars').insert(radar);
+
+    if (error) {
+      alert('Saqlashda xato: ' + error.message);
+      return;
+    }
+
+    radarPoints.push({
+      lat: radar.latitude,
+      lon: radar.longitude
+    });
+
+    document.getElementById('radar').textContent =
+      'Radar bazaga saqlandi!';
+    alert('Radar umumiy bazaga qo‘shildi!');
+  }, err => {
+    alert('GPS xatosi: ' + err.message);
+  }, { enableHighAccuracy: true });
+}
   navigator.geolocation.getCurrentPosition(pos => {
     const radar = {
       lat: pos.coords.latitude,
